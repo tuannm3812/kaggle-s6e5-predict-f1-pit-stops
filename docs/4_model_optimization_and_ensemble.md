@@ -19,6 +19,8 @@ calibration, and writes the final submission candidate.
 | LightGBM + XGBoost Blend | Test whether XGBoost improves the tuned LightGBM OOF predictions. | Blend-weight table. |
 | Calibration and Error Analysis | Inspect decile calibration, top-risk slices, and race slices. | Calibration and slice diagnostics. |
 | Train Final Submission | Fit the selected model on full training data and predict test rows. | `submission.csv`. |
+| Artifact Policy | Save lightweight diagnostics for comparison. | CSV artifacts in `/kaggle/working`. |
+| Optional Augmented LightGBM Experiment | Test original-data augmentation, target encoding, and early stopping. | Separate OOF and submission candidates. |
 
 ## 3. Champion Result
 
@@ -78,3 +80,32 @@ Top-risk retrieval is strong:
 
 The final submission path should remain pure tuned LightGBM unless a future
 experiment beats both the OOF score and the calibration profile.
+
+## 6. Artifact Policy
+
+The competition submission file is a plain `submission.csv`. The notebook now
+writes supporting CSV artifacts for review:
+
+- `oof_predictions.csv`;
+- `feature_results.csv`;
+- `blend_results.csv`;
+- `calibration.csv`;
+- `slice_diagnostics.csv`.
+
+Zip files are not needed for the normal Kaggle scoring path. Use a zip only if
+manually packaging source files outside the notebook workflow.
+
+## 7. Optional Augmented Experiment
+
+The notebook includes a disabled-by-default experiment controlled by
+`RUN_AUGMENTED_LGBM_EXPERIMENT`. It tests the most promising ideas from an
+external LightGBM baseline:
+
+- original strategy dataset augmentation;
+- original-row sample weight `0.65`;
+- native LightGBM early stopping;
+- fold-safe target encoding for `Race × Compound` and `Race × Year`.
+
+Keep the current tuned LightGBM result as the champion reference. Promote the
+augmented experiment only if it improves OOF metrics and preserves calibration
+quality.

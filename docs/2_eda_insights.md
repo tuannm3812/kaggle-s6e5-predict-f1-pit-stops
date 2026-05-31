@@ -300,3 +300,5 @@ Current recommended approach:
    validation.
 6. Avoid broad lifecycle reconstruction unless a small targeted subset improves
    OOF metrics.
+7. Test original-data augmentation and fold-safe target encoding as an optional
+   notebook 3 experiment before changing the champion submission path.
